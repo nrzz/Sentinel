@@ -22,6 +22,11 @@ updates:
       # a real PostgreSQL 17 on 1 Dec 2026. Remove this when the app moves to .NET 11.
       - dependency-name: Npgsql
         versions: [">= 11"]
+      # System.CommandLine 3 replaces the beta4 API the CLI is written against
+      # (InvocationContext, SetHandler, AddOption, IsRequired are gone; the build
+      # fails in cli/Sentinel.CLI/Commands.cs). Remove this once the CLI is ported.
+      - dependency-name: System.CommandLine
+        versions: [">= 3"]
 
   - package-ecosystem: npm
     directory: /src/sentinel-web

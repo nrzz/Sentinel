@@ -17,6 +17,11 @@ updates:
         versions: [">= 11"]
       - dependency-name: "Microsoft.AspNetCore.*"
         versions: [">= 11"]
+      # Npgsql 11 depends on Microsoft.Extensions.*.Abstractions 11 (the .NET 11
+      # line held above); Npgsql 10.x is on 10.0.0 abstractions. Checked against
+      # a real PostgreSQL 17 on 1 Dec 2026. Remove this when the app moves to .NET 11.
+      - dependency-name: Npgsql
+        versions: [">= 11"]
 
   - package-ecosystem: npm
     directory: /src/sentinel-web
@@ -37,8 +42,9 @@ updates:
       # so @types/node stays on 22.x. Remove this when the runtime moves.
       - dependency-name: "@types/node"
         versions: [">= 23"]
-      # TypeScript 7 drops baseUrl, which tsconfig.json uses (the 7.0.2 pull
-      # request was closed for it on 15 Oct). Move the paths off baseUrl first.
+      # TypeScript 7 was held on 15 Oct because tsconfig.json used baseUrl; that
+      # is gone since the TypeScript 6 bump (#116). Remove this hold and try 7
+      # when a 7.x pull request is worth a build and a read of its notes.
       - dependency-name: typescript
         versions: [">= 7"]
       # The SignalR client stays on the major of the server it talks to

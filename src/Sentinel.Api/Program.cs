@@ -127,7 +127,10 @@ app.UseCors();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-    app.MapScalarApiReference();
+    // Swashbuckle serves the document at /swagger/v1/swagger.json (Scalar looks
+    // at /openapi/{documentName}.json by default).
+    app.MapScalarApiReference(options =>
+        options.WithOpenApiRoutePattern("/swagger/{documentName}/swagger.json"));
 }
 
 app.UseAuthentication();

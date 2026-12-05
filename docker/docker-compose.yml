@@ -25,7 +25,7 @@ services:
     environment:
       CLICKHOUSE_DB: ${CLICKHOUSE_DB:-sentinel}
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:-default}
-      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-sentinel_dev_password}
     volumes:
       - clickhouse_data:/var/lib/clickhouse
     ports:
@@ -84,7 +84,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       PostgreSQL__ConnectionString: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-sentinel};Username=${POSTGRES_USER:-sentinel};Password=${POSTGRES_PASSWORD:-sentinel_dev_password}"
-      ClickHouse__ConnectionString: "Host=clickhouse;Port=8123;Database=${CLICKHOUSE_DB:-sentinel};Username=${CLICKHOUSE_USER:-default};Password=${CLICKHOUSE_PASSWORD:-}"
+      ClickHouse__ConnectionString: "Host=clickhouse;Port=8123;Database=${CLICKHOUSE_DB:-sentinel};Username=${CLICKHOUSE_USER:-default};Password=${CLICKHOUSE_PASSWORD:-sentinel_dev_password}"
       Redis__ConnectionString: "redis:6379"
       RabbitMQ__ConnectionString: "amqp://${RABBITMQ_USER:-sentinel}:${RABBITMQ_PASSWORD:-sentinel_dev_password}@rabbitmq:5672"
       Jwt__SecretKey: ${JWT_SECRET_KEY:-sentinel-dev-secret-key-change-in-production-min-32-chars}
@@ -116,7 +116,7 @@ services:
     environment:
       DOTNET_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       PostgreSQL__ConnectionString: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-sentinel};Username=${POSTGRES_USER:-sentinel};Password=${POSTGRES_PASSWORD:-sentinel_dev_password}"
-      ClickHouse__ConnectionString: "Host=clickhouse;Port=8123;Database=${CLICKHOUSE_DB:-sentinel};Username=${CLICKHOUSE_USER:-default};Password=${CLICKHOUSE_PASSWORD:-}"
+      ClickHouse__ConnectionString: "Host=clickhouse;Port=8123;Database=${CLICKHOUSE_DB:-sentinel};Username=${CLICKHOUSE_USER:-default};Password=${CLICKHOUSE_PASSWORD:-sentinel_dev_password}"
       Redis__ConnectionString: "redis:6379"
       RabbitMQ__ConnectionString: "amqp://${RABBITMQ_USER:-sentinel}:${RABBITMQ_PASSWORD:-sentinel_dev_password}@rabbitmq:5672"
     depends_on:

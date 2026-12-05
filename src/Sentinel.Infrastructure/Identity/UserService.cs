@@ -24,7 +24,7 @@ public sealed class UserService : IUserService
     {
         await using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
 
-        var users = await connection.QueryAsync<UserDto>(
+        var users = await connection.QueryAsync<UserRow>(
             """
             SELECT u.id AS Id, u.email AS Email, u.display_name AS DisplayName, u.is_active AS IsActive,
                    u.email_verified AS EmailVerified, u.last_login_at AS LastLoginAt,
@@ -36,14 +36,14 @@ public sealed class UserService : IUserService
             """,
             new { TenantId = tenantId });
 
-        return users.ToList();
+        return users.Select(user => user.ToDto()).ToList();
     }
 
     public async Task<UserDto?> GetByIdAsync(Guid tenantId, Guid userId, CancellationToken cancellationToken = default)
     {
         await using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
 
-        return await connection.QuerySingleOrDefaultAsync<UserDto>(
+        var user = await connection.QuerySingleOrDefaultAsync<UserRow>(
             """
             SELECT u.id AS Id, u.email AS Email, u.display_name AS DisplayName, u.is_active AS IsActive,
                    u.email_verified AS EmailVerified, u.last_login_at AS LastLoginAt,
@@ -53,6 +53,8 @@ public sealed class UserService : IUserService
             WHERE m.tenant_id = @TenantId AND u.id = @UserId AND m.is_active = true
             """,
             new { TenantId = tenantId, UserId = userId });
+
+        return user?.ToDto();
     }
 
     public async Task<UserDto?> CreateAsync(Guid tenantId, CreateUserRequest request, CancellationToken cancellationToken = default)
@@ -230,5 +232,28 @@ public sealed class UserService : IUserService
             cancellationToken: cancellationToken);
 
         return true;
+    }
+
+    // Npgsql hands a timestamptz column to Dapper as DateTime, and Dapper only fills a constructor whose
+    // parameter types match the columns exactly, so rows are read into DateTime and converted here.
+    private sealed record UserRow(
+        Guid Id,
+        string Email,
+        string DisplayName,
+        bool IsActive,
+        bool EmailVerified,
+        DateTime? LastLoginAt,
+        DateTime CreatedAt,
+        DateTime UpdatedAt)
+    {
+        public UserDto ToDto() => new(
+            Id,
+            Email,
+            DisplayName,
+            IsActive,
+            EmailVerified,
+            LastLoginAt?.ToDateTimeOffset(),
+            CreatedAt.ToDateTimeOffset(),
+            UpdatedAt.ToDateTimeOffset());
     }
 }

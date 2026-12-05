@@ -19,8 +19,10 @@ public sealed class ApiKeyRepository : IApiKeyRepository
 
         var row = await connection.QuerySingleOrDefaultAsync<ApiKeyRow>(
             """
-            SELECT id, tenant_id, name, key_hash, key_prefix, scopes, expires_at, is_active,
-                   created_by_user_id, last_used_at, created_at, updated_at
+            SELECT id AS Id, tenant_id AS TenantId, name AS Name, key_hash AS KeyHash, key_prefix AS KeyPrefix,
+                   scopes AS Scopes, expires_at AS ExpiresAt, is_active AS IsActive,
+                   created_by_user_id AS CreatedByUserId, last_used_at AS LastUsedAt,
+                   created_at AS CreatedAt, updated_at AS UpdatedAt
             FROM tenant.api_keys
             WHERE key_hash = @KeyHash AND is_active = true
             """,
@@ -31,7 +33,7 @@ public sealed class ApiKeyRepository : IApiKeyRepository
             return null;
         }
 
-        if (row.ExpiresAt.HasValue && row.ExpiresAt.Value < DateTimeOffset.UtcNow)
+        if (row.ExpiresAt.HasValue && row.ExpiresAt.Value.ToDateTimeOffset() < DateTimeOffset.UtcNow)
         {
             return null;
         }
@@ -43,12 +45,12 @@ public sealed class ApiKeyRepository : IApiKeyRepository
             row.KeyHash,
             row.KeyPrefix,
             row.Scopes ?? [],
-            row.ExpiresAt,
+            row.ExpiresAt?.ToDateTimeOffset(),
             row.IsActive,
             row.CreatedByUserId,
-            row.LastUsedAt,
-            row.CreatedAt,
-            row.UpdatedAt);
+            row.LastUsedAt?.ToDateTimeOffset(),
+            row.CreatedAt.ToDateTimeOffset(),
+            row.UpdatedAt.ToDateTimeOffset());
     }
 
     public async Task UpdateLastUsedAsync(Guid id, CancellationToken cancellationToken = default)
@@ -63,17 +65,22 @@ public sealed class ApiKeyRepository : IApiKeyRepository
             new { Id = id, Now = DateTimeOffset.UtcNow });
     }
 
-    private sealed record ApiKeyRow(
-        Guid Id,
-        Guid TenantId,
-        string Name,
-        string KeyHash,
-        string KeyPrefix,
-        string[]? Scopes,
-        DateTimeOffset? ExpiresAt,
-        bool IsActive,
-        Guid? CreatedByUserId,
-        DateTimeOffset? LastUsedAt,
-        DateTimeOffset CreatedAt,
-        DateTimeOffset UpdatedAt);
+    // Read through properties rather than a constructor: Npgsql reports a text[] column to Dapper as
+    // System.Array and a timestamptz column as DateTime, and Dapper only fills a constructor whose
+    // parameter types match exactly. Timestamps are converted to DateTimeOffset where the key is built.
+    private sealed class ApiKeyRow
+    {
+        public Guid Id { get; init; }
+        public Guid TenantId { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string KeyHash { get; init; } = string.Empty;
+        public string KeyPrefix { get; init; } = string.Empty;
+        public string[]? Scopes { get; init; }
+        public DateTime? ExpiresAt { get; init; }
+        public bool IsActive { get; init; }
+        public Guid? CreatedByUserId { get; init; }
+        public DateTime? LastUsedAt { get; init; }
+        public DateTime CreatedAt { get; init; }
+        public DateTime UpdatedAt { get; init; }
+    }
 }

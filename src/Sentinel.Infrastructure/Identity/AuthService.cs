@@ -233,7 +233,7 @@ public sealed class AuthService : IAuthService
             """,
             new { TokenHash = tokenHash });
 
-        if (storedToken is null || storedToken.RevokedAt.HasValue || storedToken.ExpiresAt <= DateTimeOffset.UtcNow)
+        if (storedToken is null || storedToken.RevokedAt.HasValue || storedToken.ExpiresAt.ToDateTimeOffset() <= DateTimeOffset.UtcNow)
         {
             return null;
         }
@@ -378,6 +378,6 @@ public sealed class AuthService : IAuthService
     private sealed record RefreshTokenRecord(
         Guid Id,
         Guid UserId,
-        DateTimeOffset ExpiresAt,
-        DateTimeOffset? RevokedAt);
+        DateTime ExpiresAt,
+        DateTime? RevokedAt);
 }

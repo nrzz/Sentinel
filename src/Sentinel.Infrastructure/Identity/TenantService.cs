@@ -24,7 +24,7 @@ public sealed class TenantService : ITenantService
     {
         await using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
 
-        var tenants = await connection.QueryAsync<TenantDto>(
+        var tenants = await connection.QueryAsync<TenantRow>(
             """
             SELECT id AS Id, name AS Name, slug AS Slug, is_active AS IsActive, environment AS Environment,
                    settings::text AS SettingsJson, created_at AS CreatedAt, updated_at AS UpdatedAt
@@ -32,14 +32,14 @@ public sealed class TenantService : ITenantService
             ORDER BY name
             """);
 
-        return tenants.ToList();
+        return tenants.Select(tenant => tenant.ToDto()).ToList();
     }
 
     public async Task<TenantDto?> GetByIdAsync(Guid tenantId, CancellationToken cancellationToken = default)
     {
         await using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
 
-        return await connection.QuerySingleOrDefaultAsync<TenantDto>(
+        var tenant = await connection.QuerySingleOrDefaultAsync<TenantRow>(
             """
             SELECT id AS Id, name AS Name, slug AS Slug, is_active AS IsActive, environment AS Environment,
                    settings::text AS SettingsJson, created_at AS CreatedAt, updated_at AS UpdatedAt
@@ -47,6 +47,8 @@ public sealed class TenantService : ITenantService
             WHERE id = @TenantId
             """,
             new { TenantId = tenantId });
+
+        return tenant?.ToDto();
     }
 
     public async Task<TenantDto?> CreateAsync(CreateTenantRequest request, CancellationToken cancellationToken = default)
@@ -191,7 +193,7 @@ public sealed class TenantService : ITenantService
     {
         await using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
 
-        var members = await connection.QueryAsync<TenantMemberDto>(
+        var members = await connection.QueryAsync<TenantMemberRow>(
             """
             SELECT m.id AS Id, m.tenant_id AS TenantId, m.user_id AS UserId,
                    u.email AS UserEmail, u.display_name AS UserDisplayName,
@@ -204,7 +206,7 @@ public sealed class TenantService : ITenantService
             """,
             new { TenantId = tenantId });
 
-        return members.ToList();
+        return members.Select(member => member.ToDto()).ToList();
     }
 
     public async Task<TenantMemberDto?> AddMemberAsync(
@@ -314,5 +316,51 @@ public sealed class TenantService : ITenantService
             cancellationToken: cancellationToken);
 
         return true;
+    }
+
+    // Npgsql hands a timestamptz column to Dapper as DateTime, and Dapper only fills a constructor whose
+    // parameter types match the columns exactly, so rows are read into DateTime and converted here.
+    private sealed record TenantRow(
+        Guid Id,
+        string Name,
+        string Slug,
+        bool IsActive,
+        string Environment,
+        string SettingsJson,
+        DateTime CreatedAt,
+        DateTime UpdatedAt)
+    {
+        public TenantDto ToDto() => new(
+            Id,
+            Name,
+            Slug,
+            IsActive,
+            Environment,
+            SettingsJson,
+            CreatedAt.ToDateTimeOffset(),
+            UpdatedAt.ToDateTimeOffset());
+    }
+
+    private sealed record TenantMemberRow(
+        Guid Id,
+        Guid TenantId,
+        Guid UserId,
+        string UserEmail,
+        string UserDisplayName,
+        Guid RoleId,
+        string RoleName,
+        bool IsActive,
+        DateTime JoinedAt)
+    {
+        public TenantMemberDto ToDto() => new(
+            Id,
+            TenantId,
+            UserId,
+            UserEmail,
+            UserDisplayName,
+            RoleId,
+            RoleName,
+            IsActive,
+            JoinedAt.ToDateTimeOffset());
     }
 }

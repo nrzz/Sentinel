@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A fresh PostgreSQL database can be migrated: the `jsonb` and `text[]` columns of the initial schema had their `{}` default quoted twice and PostgreSQL refused it with 22P02 (#142). Integration tests now run every migration against an empty database
+- `GET /users`, `GET /tenants` and `GET /tenants/{id}/members` answer 200 against PostgreSQL instead of 500, and `POST /auth/refresh` and API-key lookup work: Dapper could not build the row types because Npgsql returns `timestamptz` as `DateTime` (and a `text[]` as `Array`) while the types declared `DateTimeOffset` and `string[]` constructor parameters, and the API-key query selected snake_case column names (#143). Integration tests now read every such row type, and call these endpoints, against a real migrated database
 - SDK, CLI and example defaults point at the API's default port (`http://localhost:5018`) instead of `5000`
 - SDK guide installs the SDKs from this repository instead of unpublished registry packages
 

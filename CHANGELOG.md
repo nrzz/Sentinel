@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A fresh PostgreSQL database can be migrated: the `jsonb` and `text[]` columns of the initial schema had their `{}` default quoted twice and PostgreSQL refused it with 22P02 (#142). Integration tests now run every migration against an empty database
 - SDK, CLI and example defaults point at the API's default port (`http://localhost:5018`) instead of `5000`
 - SDK guide installs the SDKs from this repository instead of unpublished registry packages
 

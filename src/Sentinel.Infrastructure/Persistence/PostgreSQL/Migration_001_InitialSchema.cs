@@ -139,7 +139,7 @@ public sealed class Migration_001_InitialSchema : Migration
             .WithColumn("slug").AsString(100).NotNullable().Unique()
             .WithColumn("is_active").AsBoolean().NotNullable().WithDefaultValue(true)
             .WithColumn("environment").AsString(50).NotNullable().WithDefaultValue("production")
-            .WithColumn("settings").AsCustom("jsonb").NotNullable().WithDefaultValue("'{}'")
+            .WithColumn("settings").AsCustom("jsonb").NotNullable().WithDefaultValue(RawSql.Insert("'{}'::jsonb"))
             .WithColumn("created_at").AsDateTimeOffset().NotNullable()
             .WithColumn("updated_at").AsDateTimeOffset().NotNullable();
 
@@ -171,7 +171,7 @@ public sealed class Migration_001_InitialSchema : Migration
             .WithColumn("name").AsString(200).NotNullable()
             .WithColumn("key_hash").AsString(128).NotNullable().Unique()
             .WithColumn("key_prefix").AsString(12).NotNullable()
-            .WithColumn("scopes").AsCustom("text[]").NotNullable().WithDefaultValue("'{}'")
+            .WithColumn("scopes").AsCustom("text[]").NotNullable().WithDefaultValue(RawSql.Insert("'{}'::text[]"))
             .WithColumn("expires_at").AsDateTimeOffset().Nullable()
             .WithColumn("is_active").AsBoolean().NotNullable().WithDefaultValue(true)
             .WithColumn("created_by_user_id").AsGuid().Nullable()
@@ -317,7 +317,7 @@ public sealed class Migration_001_InitialSchema : Migration
             .WithColumn("action").AsString(200).NotNullable()
             .WithColumn("resource_type").AsString(100).NotNullable()
             .WithColumn("resource_id").AsString(200).Nullable()
-            .WithColumn("details").AsCustom("jsonb").NotNullable().WithDefaultValue("'{}'")
+            .WithColumn("details").AsCustom("jsonb").NotNullable().WithDefaultValue(RawSql.Insert("'{}'::jsonb"))
             .WithColumn("ip_address").AsString(45).Nullable()
             .WithColumn("user_agent").AsString(1000).Nullable()
             .WithColumn("environment").AsString(50).NotNullable().WithDefaultValue("production")
@@ -354,7 +354,7 @@ public sealed class Migration_001_InitialSchema : Migration
             .WithColumn("plugin_id").AsGuid().NotNullable()
                 .ForeignKey("FK_plugin_settings_registry", "plugins", "plugin_registry", "id").OnDelete(System.Data.Rule.Cascade)
             .WithColumn("tenant_id").AsGuid().NotNullable()
-            .WithColumn("settings").AsCustom("jsonb").NotNullable().WithDefaultValue("'{}'")
+            .WithColumn("settings").AsCustom("jsonb").NotNullable().WithDefaultValue(RawSql.Insert("'{}'::jsonb"))
             .WithColumn("created_at").AsDateTimeOffset().NotNullable()
             .WithColumn("updated_at").AsDateTimeOffset().NotNullable();
 

@@ -30,7 +30,8 @@ public sealed class EmbeddingService : IEmbeddingService
             rightMagnitude += right[i] * right[i];
         }
 
-        if (leftMagnitude == 0 || rightMagnitude == 0)
+        // Sums of squares are never negative, so <= 0 is the exact test for an all-zero vector.
+        if (leftMagnitude <= 0 || rightMagnitude <= 0)
         {
             return 0;
         }

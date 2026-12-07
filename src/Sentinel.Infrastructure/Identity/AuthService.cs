@@ -123,8 +123,6 @@ public sealed class AuthService : IAuthService
 
         var user = User.Create(normalizedEmail, _passwordHasher.Hash(password), displayName);
         var tenant = Tenant.Create(tenantName, normalizedSlug);
-        var now = DateTimeOffset.UtcNow;
-
         var adminRoleId = await connection.QuerySingleAsync<Guid>(
             "SELECT id FROM identity.roles WHERE name = 'admin'");
 

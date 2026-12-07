@@ -1,8 +1,0 @@
-name: Sentinel CodeQL configuration
-
-# Build output holds code that source generators write (protobuf classes, the
-# regex and OpenAPI generators). It is not in the repository and cannot be
-# edited, so alerts in it are not reported.
-paths-ignore:
-  - '**/obj/**'
-  - '**/bin/**'

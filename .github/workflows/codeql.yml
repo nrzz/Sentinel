@@ -29,7 +29,6 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           queries: security-and-quality
-          config-file: ./.github/codeql/codeql-config.yml
 
       - name: Setup .NET
         if: matrix.language == 'csharp'

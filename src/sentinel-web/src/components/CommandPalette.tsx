@@ -37,6 +37,8 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   useEffect(() => {
     if (open) {
+      // The palette stays mounted while closed, so each opening resets it here.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setQuery('');
       setSelectedIndex(0);
       requestAnimationFrame(() => inputRef.current?.focus());

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 
 - An incoming `X-Correlation-ID` is accepted only when it is 1 to 64 characters of ASCII letters, digits, `-`, `_`, `.` or `:`; anything else is replaced with a generated id, so a caller can no longer put line breaks or other control characters into log entries (CodeQL `cs/log-forging`)
+- `Microsoft.Bcl.Cryptography` is pinned to 10.0.16 (GHSA-jhxf-6qff-p2jg; it comes in through the JWT packages) and the CLI uses `YamlDotNet` 18.1.2 (GHSA-r5w3-c3gf-w53h). The first advisory made `dotnet restore` fail
 
 ### Changed
 
